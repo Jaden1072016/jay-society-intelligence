@@ -1,26 +1,139 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-night: #0a0e15;
+  --color-panel: #10161f;
+  --color-panel-2: #151c27;
+  --color-line: #1f2935;
+  --color-line-strong: #2c3846;
+  --color-ink: #e8edf3;
+  --color-soft: #a9b4c2;
+  --color-muted: #77849a;
+  --color-live: #5fd3bc;
+  --color-live-deep: #1d4e47;
+  --color-plan: #e9b36a;
+  --color-plan-deep: #4a3820;
+  --color-signal: #8ea6ff;
+
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  background: var(--color-night);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-night);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-live-deep);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-live);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Faint grid that sits behind the hero only */
+.grid-field {
+  background-image:
+    linear-gradient(to right, rgba(143, 160, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(143, 160, 184, 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 100%);
+}
+
+/* The one orchestrated animation: the hero curve draws itself once */
+.curve-draw {
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  animation: draw 2.4s cubic-bezier(0.65, 0, 0.35, 1) 0.3s forwards;
+}
+.curve-fill {
+  opacity: 0;
+  animation: appear 1.2s ease 1.6s forwards;
+}
+.curve-note {
+  opacity: 0;
+  animation: appear 0.6s ease forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curve-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .curve-fill,
+  .curve-note {
+    animation: none;
+    opacity: 1;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Long-form legal text */
+.prose-legal h2 {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 2.75rem;
+  margin-bottom: 0.75rem;
+  color: var(--color-ink);
+  scroll-margin-top: 6rem;
+}
+.prose-legal h3 {
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-ink);
+}
+.prose-legal p,
+.prose-legal li {
+  color: var(--color-soft);
+  line-height: 1.75;
+}
+.prose-legal p + p {
+  margin-top: 0.9rem;
+}
+.prose-legal ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin: 0.75rem 0;
+}
+.prose-legal li + li {
+  margin-top: 0.4rem;
+}
+.prose-legal a {
+  color: var(--color-live);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-legal strong {
+  color: var(--color-ink);
+  font-weight: 600;
 }

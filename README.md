@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jay Society Intelligence (website)
 
-## Getting Started
+Marketing and compliance website for Jay Society Intelligence, an organic TikTok analytics and creator intelligence platform in development.
 
-First, run the development server:
+Stack: Next.js 15 (App Router), TypeScript, Tailwind CSS v4. Fonts are self-hosted via Fontsource.
 
+## Pages
+`/`, `/features`, `/about`, `/contact`, `/privacy`, `/terms`, plus `/sitemap.xml`, `/robots.txt`, `/icon.svg` (favicon) and `/api/health`.
+
+## Local development
 ```bash
+cp .env.example .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment variables
+See `.env.example`. `NEXT_PUBLIC_SITE_URL` is read at build time for canonical URLs and the sitemap, so set it before building. Server secrets (TikTok client secret, encryption key) must only be set in Railway variables, never committed.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## TikTok OAuth (prepared, disabled)
+- `src/lib/tiktok/config.ts` reads OAuth config from env (server only).
+- `src/lib/tiktok/oauth.ts` builds the authorize URL with state + PKCE and exchanges codes for tokens.
+- `GET /api/auth/tiktok` starts the flow; `GET /api/auth/tiktok/callback` is the redirect URI.
+- Both return `503 in_development` until `TIKTOK_OAUTH_ENABLED=true` and keys are set.
+- Before enabling: add user accounts, encrypted token storage (`TOKEN_ENCRYPTION_KEY`, `DATABASE_URL`), disconnect + revoke, and deletion jobs that match the Privacy Policy.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Content rules
+Feature status lives in `src/lib/site.ts`. Do not mark a feature `available` until it is live, and do not claim TikTok API approval or partnership until it is granted in writing.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment
+Railway, using `railway.json` (build `npm run build`, start `npm start`, health check `/api/health`).
